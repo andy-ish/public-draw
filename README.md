@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 翻牌抽奖
 
-## Getting Started
+一张铺满扑克牌的纯色牌桌。点击一张牌，牌会从原位移到屏幕中央，翻面显示抽中的号码。点击任意位置继续，号码会落入底部的抽取记录。
 
-First, run the development server:
+## 给客户发链接
 
-```bash
+在部署地址后加上 `?n=人数` 即可。比如 50 人参加，就把链接写成 `https://example.com/?n=50`，将域名换成实际部署域名。
+
+| 链接参数 | 打开后的效果 |
+| --- | --- |
+| 省略 `n` | 默认 32 张牌，号码为 1 到 32 |
+| `?n=50` | 50 张牌，号码为 1 到 50 |
+| `?n=1` | 只有一张牌，号码为 1 |
+
+`n` 接受 1 到 1000 的整数。参数无效时页面会提示修正链接。所有牌都铺在一屏内，牌数越多，牌越小。手机上人数较多时，单张牌的点击区域也会随之缩小。
+
+**一场抽奖用同一个页面主持。** 每个标签页独立抽取，结果只保存在当前页面内存中。刷新页面会清空记录，并按链接里的人数重新开局。
+
+## 抽取规则
+
+- 铺牌时随机调整位置、倾角和叠放顺序，给每张牌留出可点的中心。鼠标悬停时，牌会抬到最上层。点击之后才生成号码。
+- 每次点击都用浏览器的 `crypto.getRandomValues()` 从剩余号码中等概率选取一个。通过拒绝采样消除取模偏差，选中的号码立即移出号码池。
+- 翻牌和收牌期间锁定操作。翻开后，点击任意位置或按 Esc 继续。开启系统的「减少动态效果」后会跳过移动和翻转。
+- 新号码依次落在底栏已有号码的右侧。底栏放满后，最右一格显示最新号码，省略号代表中间的记录。点击「查看全部」可翻页查看完整记录，每页 12 个，最新一次排在最前。最后一张牌收起时自动展开记录。
+
+## 本地运行
+
+使用 Node.js 和 npm，在项目根目录执行以下命令。
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+打开 [本地牌桌](http://localhost:3000/) 或 [50 人示例](http://localhost:3000/?n=50)。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 检查与生产运行
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run lint
+npm run build
+npm start
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+项目使用 Next.js App Router、React 和 TypeScript。页面读取请求中的 `n`，抽取和记录在浏览器中完成。悬浮使用 CSS transition，抽牌与收牌使用 Web Animations API，翻面使用 CSS 3D。
