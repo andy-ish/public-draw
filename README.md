@@ -42,4 +42,21 @@ npm run build
 npm start
 ```
 
-项目使用 Next.js App Router、React 和 TypeScript。页面读取请求中的 `n`，抽取和记录在浏览器中完成。悬浮使用 CSS transition，抽牌与收牌使用 Web Animations API，翻面使用 CSS 3D。
+项目使用 Next.js App Router、React 和 TypeScript。浏览器读取链接中的 `n` 并完成抽取和记录。悬浮使用 CSS transition，抽牌与收牌使用 Web Animations API，翻面使用 CSS 3D。
+
+## 静态部署
+
+每次推送到 `main`，GitHub Actions 会执行 `npm ci` 和 `STATIC_EXPORT=true npm run build`，然后用 SCP 把 `out/` 里的文件直接上传到网站根目录。服务器只需要提供静态文件服务。浏览器从地址栏读取 `?n=50`，所有人数共用同一份构建产物。
+
+先在服务器上建好站点目录，确保部署用户可以写入。将该用户的 SSH 公钥加入其 `~/.ssh/authorized_keys`。在 GitHub 仓库的 **Settings → Secrets and variables → Actions → New repository secret** 中添加以下配置。
+
+| Secret | 内容 |
+| --- | --- |
+| `DEPLOY_HOST` | 服务器域名或 IP，例如 `draw.example.com` |
+| `DEPLOY_USER` | 能写入站点目录的 SSH 用户名 |
+| `DEPLOY_PATH` | 站点根目录的绝对路径，例如 `/var/www/draw` |
+| `DEPLOY_SSH_KEY` | 部署专用、无口令的 SSH 私钥全文，保留首尾标记和换行 |
+| `DEPLOY_KNOWN_HOSTS` | 已核验的服务器主机公钥记录，采用 OpenSSH `known_hosts` 格式。使用非默认端口时，行首写成 `[draw.example.com]:2222` |
+| `DEPLOY_PORT` | 可选，SSH 端口，默认 `22` |
+
+服务器应将 `DEPLOY_PATH/index.html` 作为域名首页，并从同一目录提供 `/_next/` 等静态资源。SCP 会覆盖同名文件，保留其他文件。
