@@ -109,6 +109,7 @@ export default function DrawTable({ count }: { count: number }) {
               <path d="m3 10 5-5 5 5" />
             </svg>
           </button>
+          <small className="credit">By G11C1 Andy 王之众</small>
         </footer>
       </main>
 

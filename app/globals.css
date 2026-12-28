@@ -304,6 +304,12 @@ footer h2 {
   padding-block: 12px;
 }
 
+.credit {
+  color: var(--subtle);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .message {
   display: grid;
   min-height: 100dvh;
@@ -402,12 +408,30 @@ dialog::backdrop { background: var(--shade); }
   .all { font-size: 13px; gap: 4px; }
 }
 
+@media (max-width: 520px) {
+  footer {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    align-content: center;
+    height: 84px;
+  }
+
+  .credit {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 @media (max-height: 500px) {
   header, footer { height: 54px; }
   .deck { margin-bottom: 4px; }
   .prompt { display: none; }
   :root { --ticket: 28px; }
   .ticket { font-size: 13px; }
+}
+
+@media (max-width: 520px) and (max-height: 500px) {
+  footer { height: 70px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
